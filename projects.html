@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects - Riya Bhatia</title>
+  <meta name="description" content="Personal website of Riya Bhatia">
+  <link rel="icon" href="assets/avatar.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400,100&family=Nunito:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+  <script src="assets/main.js" defer></script>
+</head>
+<body>
+  <header class="panel">
+    <!-- Swap in your photo: add assets/headshot.jpg and change src below -->
+    <img class="avatar" src="assets/avatar.svg" alt="">
+    <div class="name">Riya Bhatia</div>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="blog.html">Blog</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+    </nav>
+    <button class="theme" aria-label="Switch between light and dark mode">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+    </button>
+  </header>
+  <div class="wrap">
+    <main>
+      <h1 class="title">Projects</h1>
+      <div class="cards">
+        <a class="card" href="https://github.com/riyabhatia1/OpenMedRAG">
+          <img src="assets/project-openmedrag.svg" alt="">
+          <div><small>2025</small>
+            <h3><span class="hl-hover">OpenMedRAG</span></h3>
+            <p>A medical question-answering system built on fine-tuned retrieval models. Our team won 1st place at the Carnegie Mellon GenAI Poster Session.</p>
+            <small>View on GitHub ↗</small>
+          </div>
+        </a>
+        <a class="card" href="https://github.com/riyabhatia1/3d-connectO">
+          <img src="assets/project-connecto.svg" alt="">
+          <div><small>2022</small>
+            <h3><span class="hl-hover">3D ConnectO</span></h3>
+            <p>A two-player puzzle game inspired by Connect 4, played across stacked boards. Players can pop pieces out of the bottom grid to change the game.</p>
+            <small>View on GitHub ↗</small>
+          </div>
+        </a>
+        <a class="card" href="https://github.com/riyabhatia1/Alert.AI">
+          <img src="assets/project-alertai.svg" alt="">
+          <div><small>2021</small>
+            <h3><span class="hl-hover">Alert.AI</span></h3>
+            <p>An online learning assistant that notices when students lose focus and nudges them back. Our team won the 2021 Congressional App Challenge.</p>
+            <small>View on GitHub ↗</small>
+          </div>
+        </a>
+      </div>
+    </main>
+    <footer>© Riya Bhatia</footer>
+  </div>
+</body>
+</html>
