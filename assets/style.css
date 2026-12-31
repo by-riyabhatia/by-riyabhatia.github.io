@@ -1,14 +1,16 @@
-/* Colors, taken from the portrait: raspberry top, evergreen hedge, teal umbrella */
+/* Colors, taken from the portrait: evergreen and teal, with raspberry (--pop) as a small accent */
 :root {
-  --bg: #fdfaf9; --text: #4d5653; --heading: #1f3632; --muted: #69736f; --line: #ebe4e2; --accent: #b01e4f;
+  --bg: #f8fbf9; --text: #46534e; --heading: #17392f; --muted: #62716b; --line: #dde7e2; --accent: #22685a; --pop: #b01e4f;
   /* Highlighter: the color is the six characters after %23 */
-  --marker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23f9cfda' d='M3 9C40 5 90 8 130 5S185 6 198 3L195 13 199 22 194 34C150 37 110 33 70 36S20 34 2 38L5 27 1 19Z'/%3E%3C/svg%3E");
+  --marker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23c6e3d8' d='M3 9C40 5 90 8 130 5S185 6 198 3L195 13 199 22 194 34C150 37 110 33 70 36S20 34 2 38L5 27 1 19Z'/%3E%3C/svg%3E");
+  --marker-pop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23f9cfda' d='M3 9C40 5 90 8 130 5S185 6 198 3L195 13 199 22 194 34C150 37 110 33 70 36S20 34 2 38L5 27 1 19Z'/%3E%3C/svg%3E");
   --display: Fraunces, Georgia, serif;
   color-scheme: light;
 }
 [data-theme="dark"] {
-  --bg: #161d1b; --text: #c3cbc6; --heading: #f3efec; --muted: #95a09a; --line: #2c3633; --accent: #f08aa8;
-  --marker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%2385274a' d='M3 9C40 5 90 8 130 5S185 6 198 3L195 13 199 22 194 34C150 37 110 33 70 36S20 34 2 38L5 27 1 19Z'/%3E%3C/svg%3E");
+  --bg: #12201c; --text: #bfccc6; --heading: #eff5f1; --muted: #8fa199; --line: #263a33; --accent: #8fcbb6; --pop: #f08aa8;
+  --marker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%232b5f50' d='M3 9C40 5 90 8 130 5S185 6 198 3L195 13 199 22 194 34C150 37 110 33 70 36S20 34 2 38L5 27 1 19Z'/%3E%3C/svg%3E");
+  --marker-pop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%2385274a' d='M3 9C40 5 90 8 130 5S185 6 198 3L195 13 199 22 194 34C150 37 110 33 70 36S20 34 2 38L5 27 1 19Z'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -24,7 +26,8 @@ img { max-width: 100%; display: block; }
 .hl, mark { padding-inline: .2em; margin-inline: -.06em; }
 .hl-hover, .nav-links a { background-size: 0 88%; transition: background-size .25s ease-out; }
 a.hl-hover:hover, a:hover .hl-hover, a:focus-visible .hl-hover, .nav-links a:hover, .nav-links [aria-current] { background-size: 100% 88%; }
-::selection { background: #f5b3c5; color: #1f3632; }
+.intro h1 .hl { background-image: var(--marker-pop); }
+::selection { background: #b5dacb; color: #17392f; }
 
 /* Side panel */
 .panel { position: sticky; top: 0; height: 100vh; padding: 72px 24px 40px 48px; display: flex; flex-direction: column; color: var(--muted); }
@@ -35,7 +38,7 @@ a.hl-hover:hover, a:hover .hl-hover, a:focus-visible .hl-hover, .nav-links a:hov
 .nav-links a:hover, .nav-links [aria-current] { color: var(--heading); }
 .nav-links [aria-current] { font-weight: 600; }
 .theme { margin-top: auto; width: 32px; height: 32px; display: grid; place-items: center start; }
-.theme:hover { color: var(--accent); }
+.theme:hover { color: var(--pop); }
 .theme svg { width: 20px; }
 .moon, [data-theme="dark"] .sun { display: none; }
 [data-theme="dark"] .moon { display: block; }
@@ -49,7 +52,7 @@ a.hl-hover:hover, a:hover .hl-hover, a:focus-visible .hl-hover, .nav-links a:hov
 .intro .social { margin-top: 20px; }
 .social { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .social a, .social button { display: flex; align-items: center; gap: 7px; font-size: 15px; color: var(--accent); }
-.social a:hover, .social button:hover { color: var(--heading); }
+.social a:hover, .social button:hover { color: var(--pop); }
 .social svg { width: 17px; }
 .status { min-height: 26px; margin-top: 8px; font-size: 14px; color: var(--muted); }
 .recent { margin-top: 48px; }
