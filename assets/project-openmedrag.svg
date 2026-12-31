@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#f4e3dd"/>
-  <rect x="190" y="80" width="160" height="205" rx="12" fill="#fffaf5"/>
-  <path d="M255 108h30v26h26v30h-26v26h-30v-26h-26v-30h26z" fill="#c98876"/>
-  <g stroke="#e3c3b7" stroke-width="9" stroke-linecap="round"><path d="M216 220h108M216 244h108M216 268h60"/></g>
-  <path d="M330 130h118a18 18 0 0 1 18 18v58a18 18 0 0 1-18 18h-74l-28 26v-26h-16a18 18 0 0 1-18-18v-58a18 18 0 0 1 18-18z" fill="#d3a596"/>
-  <g fill="#fffaf5"><circle cx="359" cy="177" r="8"/><circle cx="389" cy="177" r="8"/><circle cx="419" cy="177" r="8"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#fbe4ea"/>
+  <rect x="190" y="80" width="160" height="205" rx="12" fill="#fffafb"/>
+  <path d="M255 108h30v26h26v30h-26v26h-30v-26h-26v-30h26z" fill="#d9476f"/>
+  <g stroke="#f2c3d0" stroke-width="9" stroke-linecap="round"><path d="M216 220h108M216 244h108M216 268h60"/></g>
+  <path d="M330 130h118a18 18 0 0 1 18 18v58a18 18 0 0 1-18 18h-74l-28 26v-26h-16a18 18 0 0 1-18-18v-58a18 18 0 0 1 18-18z" fill="#dd7f9b"/>
+  <g fill="#fffafb"><circle cx="359" cy="177" r="8"/><circle cx="389" cy="177" r="8"/><circle cx="419" cy="177" r="8"/></g></svg>
