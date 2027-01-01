@@ -107,3 +107,39 @@ footer { font-size: 14px; color: var(--muted); padding: 72px 0 0; }
   .lead { font-size: 23px; }
 }
 @media (prefers-reduced-motion: reduce) { .hl-hover, .nav-links a { transition: none; } }
+
+/* Long posts */
+.post .subtitle { font-size: 20px; line-height: 1.5; margin: 0 0 12px; }
+.post h3 { font-size: 20px; margin: 28px 0 6px; }
+.post p, .post ul, .post ol { margin: 0 0 18px; }
+.post ul, .post ol { padding-left: 1.3em; }
+.post li { margin-bottom: 6px; }
+.post li::marker { color: var(--accent); }
+.post li a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.post strong { color: var(--heading); font-weight: 600; }
+.post code { font: .88em/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.post figure { margin: 28px 0; }
+.post figure img { margin: 0; background: #fff; border: 1px solid var(--line); }
+.post figcaption { font-size: 14.5px; color: var(--muted); margin-top: 10px; }
+.scroll { overflow-x: auto; margin-bottom: 18px; }
+figure .scroll { margin: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+th { text-align: left; font-weight: 600; color: var(--heading); }
+th, td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.step { border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; font-size: 14.5px; line-height: 1.5; }
+.step b { color: var(--accent); font-weight: 600; }
+.step dl { margin: 0; }
+.step dt { font-size: 13px; color: var(--muted); margin-top: 10px; }
+.step dd { margin: 0; color: var(--heading); }
+.bar { display: grid; grid-template-columns: 190px 1fr 48px; gap: 12px; align-items: center; font-size: 15px; padding: 5px 0; color: var(--heading); }
+.bar i { position: relative; height: 18px; background: linear-gradient(var(--line), var(--line)) 40% 0 / 1px 100% no-repeat; }
+.bar b { position: absolute; inset-block: 0; border-radius: 3px; }
+.bar .pos { background: #5b9283; }
+.bar .neg { background: #d9476f; }
+.bar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 620px) {
+  .steps { grid-template-columns: 1fr; }
+  .bar { grid-template-columns: 1fr 48px; gap: 2px 12px; }
+  .bar span { grid-column: 1 / -1; }
+}

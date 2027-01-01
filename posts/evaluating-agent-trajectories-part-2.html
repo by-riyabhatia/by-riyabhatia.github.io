@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What Happens Between an Agent's First Thought and Its Final Answer? - Riya Bhatia</title>
+  <meta name="description" content="Part II applies the framework to 1,200 agent trajectories, with a few findings that challenged my assumptions.">
+  <link rel="icon" href="../assets/avatar.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400,100&family=Nunito:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+  <script src="../assets/main.js" defer></script>
+</head>
+<body>
+  <header class="panel">
+    <img class="avatar" src="../assets/portrait.jpg" alt="Portrait of Riya Bhatia">
+    <div class="name">Riya Bhatia</div>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../blog.html">Blog</a>
+      <a href="../projects.html">Projects</a>
+      <a href="https://by-riyabhatia.github.io/rb-photography/">Photography</a>
+    </nav>
+    <button class="theme" aria-label="Switch between light and dark mode">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+    </button>
+  </header>
+  <div class="wrap">
+    <main class="post">
+      <h1>What Happens Between an Agent's First Thought and Its Final Answer?</h1>
+      <p class="subtitle">Part II: What 1,200 agent trajectories revealed</p>
+      <p class="meta">Riya Bhatia</p>
+      <img src="../assets/post-trajectories-2.svg" alt="">
+      <p><a href="evaluating-agent-trajectories-part-1.html">In Part I</a>, I wrote about designing a framework to evaluate how an AI agent reasons, along with whether it gets the right answer. It has six metrics across five dimensions:</p>
+      <ul>
+        <li><strong>Action Redundancy Ratio (ARR)</strong>: how often an agent repeats itself without learning anything new</li>
+        <li><strong>Information Gain Rate (IGR)</strong>: how much new information it gathers per step</li>
+        <li><strong>Thought-Action Alignment (TAA)</strong>: how well its actions match its reasoning</li>
+        <li><strong>Error Correction Velocity (ECV)</strong>: how quickly it recovers from errors</li>
+        <li><strong>Semantic Edit Distance (SED)</strong>: how much its trajectories differ in strategy</li>
+        <li><strong>Unit Test Saturation (UTS)</strong>: the highest fraction of tests it passes along the way</li>
+      </ul>
+      <p>To see what these metrics could tell us, I applied them to 1,200 randomly selected trajectories from two public datasets, nebius/SWE-agent-trajectories and sailplane/swe-agent-trajs, in which agents work on real GitHub issues. Here's what stood out.</p>
+      <figure><div class="bars"><div class="bar"><span>Thought-Action Alignment</span><i><b class="pos" style="left:40.0%;width:51.0%"></b></i><em>0.68</em></div><div class="bar"><span>Information Gain Rate</span><i><b class="pos" style="left:40.0%;width:42.0%"></b></i><em>0.56</em></div><div class="bar"><span>Error Correction Velocity</span><i><b class="pos" style="left:40.0%;width:33.0%"></b></i><em>0.44</em></div><div class="bar"><span>Semantic Edit Distance</span><i><b class="pos" style="left:40.0%;width:6.0%"></b></i><em>0.08</em></div><div class="bar"><span>Action Redundancy Ratio</span><i><b class="neg" style="left:9.3%;width:30.7%"></b></i><em>−0.41</em></div></div><figcaption>Correlation of each metric with Unit Test Saturation.</figcaption></figure>
+      <h2>Repeating yourself is different from exploring</h2>
+      <p>ARR had a correlation of about -0.41 with UTS, so trajectories with more redundant actions tended to make less verified progress. When I read through them, I found repeated directory listings, repeated attempts to import the same modules, and failing tests being run again and again. The agent often kept returning to the same state without learning anything.</p>
+      <p>IGR told the other side of the story, with a positive correlation of about 0.56. Agents that kept finding new information, such as a new error or a different part of the codebase, tended to get further.</p>
+      <p>Together, these suggest that a long sequence of actions isn't necessarily a bad sign. What matters is whether each action changes what the agent knows or can do.</p>
+      <h2>Coherence had the strongest link to progress</h2>
+      <p>Agents whose actions followed from their thoughts also tended to make more progress. TAA had a correlation of about 0.68 with UTS, the strongest of any metric. ECV had a positive correlation of about 0.44, which reinforced how much recovery matters. A coding agent will run into errors, and a lot depends on what it does next.</p>
+      <p>It was also encouraging to see how little some of the metrics overlapped. ARR had a correlation of only about 0.04 with both IGR and TAA, which suggests they capture different behaviors. I was hoping for measurements that could point to different reasons an agent succeeds or struggles, rather than six versions of the same score.</p>
+      <h2>Testing the metrics themselves</h2>
+      <p>Correlations alone couldn't tell me whether the metrics measured what I intended, so I deliberately modified 100 trajectories to see how the scores would respond:</p>
+      <ul>
+        <li>Duplicating tool calls increased ARR, while IGR, TAA, and ECV stayed stable.</li>
+        <li>Swapping thoughts and actions lowered TAA by about 0.26 on average.</li>
+        <li>Injecting error messages lowered ECV, and more errors lowered it further.</li>
+      </ul>
+      <p>These experiments sound simple, but they were some of the most important in the project. If I add redundant actions and the redundancy metric doesn't move, something is wrong.</p>
+      <h2>More diverse didn't mean better</h2>
+      <p>This was one of my favorite findings. It's natural to expect a stronger agent to explore a wider variety of strategies, so I compared GPT-4 with a baseline that shuffled GPT-4's actions and chose the next one at random.</p>
+      <figure><img src="../assets/posts/part2-gpt4-vs-baseline.png" alt="Dot plot of six metrics. GPT-4 scores 0.90 on Unit Test Saturation against 0.10 for the random baseline, 0.82 against 0.30 on Thought-Action Alignment, 0.75 against 0.10 on Error Correction Velocity and 0.45 against 0.05 on Information Gain Rate. The baseline is higher on Semantic Edit Distance, 0.55 against 0.35, and Action Redundancy Ratio, 0.70 against 0.12." loading="lazy"><figcaption>GPT-4 compared with a baseline that chose its actions at random.</figcaption></figure>
+      <p>As you'd hope, GPT-4 repeated itself less, gathered more information, and recovered faster. It was also less diverse. Its trajectories tended to follow a small number of structured debugging strategies, while the baseline wandered.</p>
+      <p>An agent that tries something different at every step might look exploratory, but that doesn't mean it's learning. Sometimes good reasoning means recognizing a promising direction and following it methodically. It's a good example of why I didn't want to reduce agent quality to a single score.</p>
+      <h2>Agents can drift before they fail</h2>
+      <p>Another pattern appeared when I followed TAA over the course of a trajectory. Early on, successful and failing agents looked similar, with alignment above 0.8 in both groups. Around the midpoint, they began to diverge. Successful agents held steady or improved, while alignment in failing agents dropped below 0.4 by the end.</p>
+      <figure><img src="../assets/posts/part2-alignment-over-time.png" alt="Line chart. Both trajectories start with alignment near 0.85. The successful one ends near 0.9, while the failed one falls steadily from the midpoint to about 0.36." loading="lazy"><figcaption>A representative example of how alignment changes in successful and failing trajectories.</figcaption></figure>
+      <p>This suggests that failure doesn't always begin with misunderstanding the task. Some agents started out reasonably, and their thoughts and actions drifted apart as the trajectory grew longer. An agent might say it had fixed a bug and was moving on to validation while its tool calls showed something else entirely. A final pass/fail score would never show you that gap.</p>
+      <h2>Sometimes repetition is productive</h2>
+      <p>One successful trajectory made me think more carefully about how to read these metrics. During a debugging phase between roughly steps 20 and 30, ARR jumped while UTS stayed flat, which at first looked like an agent that was stuck.</p>
+      <figure><img src="../assets/posts/part2-debugging-run.png" alt="Line chart of redundancy, error correction, information gain and unit tests over 50 steps. Between steps 20 and 30 redundancy stays at 0.6 and unit tests stay flat, then unit tests jump to about 0.7 and climb to 1.0." loading="lazy"><figcaption>Four metrics over a single successful trajectory. The shaded steps mark the debugging phase.</figcaption></figure>
+      <p>The other metrics told a different story. The agent was still gathering new information, and ECV spiked partway through. When I read through the trajectory, I could see it using feedback from related commands to narrow down the problem. The work didn't show up in the test results right away, but UTS rose sharply soon after.</p>
+      <p>High redundancy can mean an agent is stuck, or that it's working its way through a difficult bug. You need the other metrics to tell the difference.</p>
+      <h2>Could this be useful in practice?</h2>
+      <p>Most of the metrics were quick to compute. ARR, IGR, ECV, and UTS each took under 0.2 seconds per trajectory, and SED took about 0.5 to 0.7 seconds. TAA was more expensive because it relies on LLM annotation, although batching made it manageable.</p>
+      <p>The TAA annotations were also consistent:</p>
+      <div class="scroll"><table><thead><tr><th>Comparison</th><th>Result</th></tr></thead><tbody><tr><td>Human–human agreement (Cohen's kappa)</td><td>0.82</td></tr><tr><td>LLM–human agreement (Cohen's kappa)</td><td>0.80</td></tr><tr><td>LLM–LLM agreement (Cohen's kappa)</td><td>0.89</td></tr><tr><td>Test-retest correlation</td><td>0.95</td></tr></tbody></table></div>
+      <p>These results gave me more confidence that TAA could be used at scale without humans labeling every trajectory.</p>
+      <p>I was especially intrigued by how ARR related to failure. Trajectories that scored above roughly 0.3 almost always failed.</p>
+      <figure><img src="../assets/posts/part2-redundancy-vs-outcome.png" alt="Scatter plot. Every successful trajectory shown has a redundancy score below 0.3, while failed trajectories range from 0 to over 0.9." loading="lazy"><figcaption>Redundancy scores for successful and failed trajectories.</figcaption></figure>
+      <p>That raises an interesting possibility: redundancy could work as an early warning that an agent is stuck, before it uses much more compute. I wouldn't treat 0.3 as a universal cutoff, since the debugging run above passed it and still succeeded. It's a promising hint, though, that these metrics could help while an agent is still running.</p>
+      <h2>What I took away from this research</h2>
+      <p>I started this project because I felt something was missing from how we evaluate AI agents. I came away with a much deeper appreciation for what evaluation requires: understanding the concept, validating the measurement, and being honest about what it can't capture.</p>
+      <p>There's a lot I'd still love to explore. This study focused on Python-based GitHub issues and single-agent trajectories, so I'm curious how these ideas extend to other languages, multi-tool workflows, and multi-agent systems, where coordination adds another layer of behavior. I'd also love to see trajectory-level signals used to improve agents directly.</p>
+      <p>Whether an agent gets the right answer will always matter. Understanding how it got there is what helps us build agents that are consistent and resilient enough to rely on.</p>
+      <p><a class="back" href="../blog.html">← All posts</a></p>
+    </main>
+    <footer>© Riya Bhatia</footer>
+  </div>
+</body>
+</html>

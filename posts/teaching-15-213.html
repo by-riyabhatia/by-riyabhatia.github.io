@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teaching 15-213 - Riya Bhatia</title>
+  <meta name="description" content="What&#x27;s happening underneath a program, and why I loved returning to computer systems as a TA.">
+  <link rel="icon" href="../assets/avatar.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400,100&family=Nunito:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+  <script src="../assets/main.js" defer></script>
+</head>
+<body>
+  <header class="panel">
+    <img class="avatar" src="../assets/portrait.jpg" alt="Portrait of Riya Bhatia">
+    <div class="name">Riya Bhatia</div>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../blog.html">Blog</a>
+      <a href="../projects.html">Projects</a>
+      <a href="https://by-riyabhatia.github.io/rb-photography/">Photography</a>
+    </nav>
+    <button class="theme" aria-label="Switch between light and dark mode">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+    </button>
+  </header>
+  <div class="wrap">
+    <main class="post">
+      <h1>Teaching 15-213</h1>
+      <p class="meta">Riya Bhatia</p>
+      <img src="../assets/post-15-213.svg" alt="">
+      <p>I've always been curious about how things work.</p>
+      <p>Knowing how to use something is useful, but I love understanding what's happening underneath, why it was designed that way, and what happens when you push it beyond the conditions you'd normally expect.</p>
+      <p>That's part of what makes computer science so interesting to me. The abstractions we work with every day are incredibly powerful, and there's an entire world of complexity hidden behind them. Exploring that world was what I appreciated most about 15-213: Introduction to Computer Systems at Carnegie Mellon, where I had the opportunity to serve as a Teaching Assistant.</p>
+      <p>15-213 explores the relationship between software and the machine it runs on. It covers machine-level programming, computer arithmetic, the memory hierarchy, caching, linking, exceptional control flow, networking, and concurrency.</p>
+      <p>It's the kind of course that changes how you look at a program. You start out thinking mostly about the code you've written, and gradually you begin to think about what happens when that code runs: how data is represented, how memory is used, which instructions are executed, and what makes it all more or less efficient.</p>
+      <p>Concurrency was one of my favorite examples of this. Adding one to a shared counter looks like a single step in C, but the machine typically loads the value, updates it, and stores it back. If two threads do this at the same time, they can both read the same value, and one of the updates disappears. The program might give the right answer many times before it gives a wrong one, so running it again won't tell you whether it's correct. You have to reason through the different ways those steps could interleave.</p>
+      <p>I particularly enjoyed that kind of precision. Remembering a concept or a particular implementation often isn't enough to answer a question, and you have to follow the details of what the machine is doing.</p>
+      <p>As a TA, I got to revisit these ideas while helping students develop their own understanding of them. I liked working through the tricky questions, explaining why something behaved the way it did, and connecting individual concepts to the bigger picture of how a computer works. It reminded me how much more I enjoy understanding why something works than memorizing how to make it work.</p>
+      <p>That curiosity has shaped how I approach engineering, too. When I come across a new technology or abstraction, I naturally start wondering what's underneath. What decisions went into its design? What are the trade-offs? What assumptions does it make, and what happens at the boundaries? Questions like these can go very deep, and I find that motivating.</p>
+      <p>15-213 gave me a deeper way of thinking about the systems I work with as a software engineer, and returning to it as a TA made the experience especially rewarding. It strengthened an interest I've had throughout my time studying computer science: understanding how and why the things we build work.</p>
+      <p><a class="back" href="../blog.html">← All posts</a></p>
+    </main>
+    <footer>© Riya Bhatia</footer>
+  </div>
+</body>
+</html>

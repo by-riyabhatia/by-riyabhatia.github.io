@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What I Learned From Building FDetect - Riya Bhatia</title>
+  <meta name="description" content="Six lessons from two and a half years of building a machine learning tool for early fibromyalgia screening.">
+  <link rel="icon" href="../assets/avatar.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400,100&family=Nunito:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+  <script src="../assets/main.js" defer></script>
+</head>
+<body>
+  <header class="panel">
+    <img class="avatar" src="../assets/portrait.jpg" alt="Portrait of Riya Bhatia">
+    <div class="name">Riya Bhatia</div>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../blog.html">Blog</a>
+      <a href="../projects.html">Projects</a>
+      <a href="https://by-riyabhatia.github.io/rb-photography/">Photography</a>
+    </nav>
+    <button class="theme" aria-label="Switch between light and dark mode">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+    </button>
+  </header>
+  <div class="wrap">
+    <main class="post">
+      <h1>What I Learned From Building FDetect</h1>
+      <p class="meta">Riya Bhatia</p>
+      <img src="../assets/post-fdetect.svg" alt="">
+      <p>FDetect started with a question I found genuinely interesting: could we use machine learning to make early fibromyalgia screening more accessible?</p>
+      <p>Part of what fascinated me was that it wasn't an obvious machine learning task. There was no clean dataset and no established approach I could simply implement and improve. The information we hoped to learn from was complex, personal, and difficult to represent computationally.</p>
+      <p>What began as a research project gradually became something much bigger. Over roughly two and a half years, I developed spatial pain-pattern recognition models in PyTorch, built synthetic data generators, deployed real-time inference services, and created the React application people interacted with. FDetect grew to over 700 users across six countries, and we collaborated with 16 researchers across Google and Kaiser Permanente.</p>
+      <p>I learned a lot about machine learning along the way, and even more about building something when you don't have all the answers at the beginning. Here are a few lessons that have stayed with me.</p>
+      <h2>1. Start with what you're trying to teach the model</h2>
+      <p>One of the most interesting challenges was figuring out how to represent pain. Fibromyalgia doesn't reduce neatly to a handful of independent numbers. Where the pain is, how it's distributed, and how it forms patterns across the body all matter, and I was hoping our models could capture some of that structure.</p>
+      <p>A pain map might look like an image, but there are more questions underneath. What does each region represent? How should the model understand the relationships between regions? What gets lost when you flatten all of that into a conventional feature vector?</p>
+      <p>I explored convolutional models, graph-based architectures, and spatial embeddings, and I soon realized that choosing an architecture and choosing a representation were really the same decision. A CNN or a graph-based model only helps if the data going into it preserves the relationships you care about.</p>
+      <p>That changed how I approach model development. I became less focused on finding the best-performing architecture right away, and more curious about what each one assumes about the data and when those assumptions make sense.</p>
+      <h2>2. The real constraint is often the data</h2>
+      <p>In an ideal setting, you have plenty of representative examples, consistent labels, and complete inputs. We had limited data, incomplete inputs, and a lot of variation in how people described their experiences.</p>
+      <p>I worked on synthetic data generation and augmentation to help with some of this, which raised questions of its own. How do you create more examples without teaching the model unrealistic patterns? How do you preserve meaningful spatial relationships? And how do you avoid making your training data look more representative than it really is?</p>
+      <p>Missing data was especially interesting to think about. An incomplete input can still tell you something useful, as long as the model can handle the uncertainty that comes with it.</p>
+      <p>I came to appreciate how many modeling decisions are actually data decisions in disguise. More examples don't automatically mean more information, and it's often worth asking first whether the ones you have represent the problem you're trying to solve.</p>
+      <h2>3. Accuracy doesn't tell the whole story</h2>
+      <p>Accuracy is tempting because it's one easy number for comparing experiments. For a screening tool, though, it matters how a model is wrong. Missing a potential signal has very different consequences from flagging someone who turns out not to need further evaluation.</p>
+      <p>That's why I looked at sensitivity, specificity, precision, recall, and AUC, and at how the models behaved across different thresholds rather than at a single setting.</p>
+      <p>I also became much more aware of the difference between evaluating a model on held-out data and validating it for real-world clinical use. Population differences, data collection practices, and external validation all matter, so a promising offline result is a reason to investigate further. One of the most important habits I've taken from applied ML is asking what an evaluation actually demonstrates.</p>
+      <h2>4. The model is only one part of the product</h2>
+      <p>I loved the modeling side of FDetect, but I didn't want it to end as a notebook showing that a neural network could make a prediction. I was hoping someone could open an application, share their information, and interact with the result.</p>
+      <p>That meant building the Python inference services, connecting them to a React application, and thinking through how people would move through onboarding, mark their pain patterns, and understand what they saw at the end. It also meant thinking about response times, model versions, and what happens when something goes wrong.</p>
+      <p>I found that transition particularly rewarding because it showed me how connected everything is. A change to how we collected data could shift what the model received, and a change to how we displayed results could affect how someone interpreted them. I discovered that I enjoy building complete systems just as much as experimenting with the individual pieces.</p>
+      <h2>5. Ask people who know more than you do</h2>
+      <p>I could spend hours experimenting with architectures, but that didn't mean I understood the underlying problem. Working with researchers helped me challenge my assumptions. Were the patterns we were modeling meaningful? Were we evaluating the right things? What were we overlooking?</p>
+      <p>I learned to welcome those questions instead of becoming attached to what I'd already built. I didn't need every answer before starting a conversation. It was enough to be curious, ask better questions, and change my approach when I learned something new.</p>
+      <p>I also saw how much better technical work becomes when people from different disciplines approach the same problem together.</p>
+      <h2>6. Keep the people using it in mind</h2>
+      <p>This is probably the part of FDetect that changed my perspective the most. When you're building an ML system, it's easy to get caught up in technical milestones, like a better model, a working pipeline, or a number moving in the right direction. Those aren't necessarily what makes the experience meaningful for the person using it.</p>
+      <p>Once people across six countries were using FDetect, the project felt very different from my early experiments. It also made the broader problem impossible to ignore. Fibromyalgia can be difficult to identify, and more accessible screening addresses only one of the challenges people face.</p>
+      <p>That was part of why we launched the global FIB-PATIENTS campaign, which advocates for better patient care and resource allocation. It was a good reminder that technology is only one piece of the solution, and that the reason for building it matters just as much.</p>
+      <h2>Looking back</h2>
+      <p>I worked on FDetect from January 2023 through August 2025. That's a long time to spend on one problem, and I don't think I would have learned nearly as much if everything had gone according to plan.</p>
+      <p>There was never a moment when I suddenly knew how to do all of it. I learned by researching, experimenting, building something, realizing where my assumptions were wrong, and trying again.</p>
+      <p>FDetect also shaped what I find interesting about AI today. I'm drawn to the whole lifecycle, from framing the problem and understanding the data to building the model, evaluating it, and turning it into a product. I especially love problems where there isn't an obvious answer waiting to be implemented.</p>
+      <p><a class="back" href="../blog.html">← All posts</a></p>
+    </main>
+    <footer>© Riya Bhatia</footer>
+  </div>
+</body>
+</html>

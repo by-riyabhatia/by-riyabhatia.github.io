@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Passing Test Doesn't Tell You How an Agent Thinks - Riya Bhatia</title>
+  <meta name="description" content="Two agents can pass the same test in very different ways. Part I designs a framework for telling them apart.">
+  <link rel="icon" href="../assets/avatar.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400,100&family=Nunito:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+  <script src="../assets/main.js" defer></script>
+</head>
+<body>
+  <header class="panel">
+    <img class="avatar" src="../assets/portrait.jpg" alt="Portrait of Riya Bhatia">
+    <div class="name">Riya Bhatia</div>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../blog.html">Blog</a>
+      <a href="../projects.html">Projects</a>
+      <a href="https://by-riyabhatia.github.io/rb-photography/">Photography</a>
+    </nav>
+    <button class="theme" aria-label="Switch between light and dark mode">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+    </button>
+  </header>
+  <div class="wrap">
+    <main class="post">
+      <h1>A Passing Test Doesn't Tell You How an Agent Thinks</h1>
+      <p class="subtitle">Part I: Designing a framework for evaluating agent trajectories</p>
+      <p class="meta">Riya Bhatia</p>
+      <img src="../assets/project-trajectories.svg" alt="">
+      <p>While researching AI agents in college, I kept coming back to a deceptively simple question: how do we know whether an agent is reasoning well?</p>
+      <p>It's easy to evaluate a coding agent at the end of a task. You give it a GitHub issue, let it explore the repository and make changes, and check whether the tests pass. That's a useful measure of correctness, but it tells us very little about what happened along the way.</p>
+      <p>Imagine two agents working on the same bug. One inspects the relevant files, forms a hypothesis, tests it, learns from an error, and adjusts. The other runs the same commands over and over, makes unrelated edits, and eventually lands on a patch that happens to pass. A pass/fail benchmark would score them the same, even though their approaches had very little in common. That was the gap I was curious to explore.</p>
+      <h2>Looking beyond the final answer</h2>
+      <p>For my research project at Carnegie Mellon, I studied how to evaluate the reasoning of LLM-based software engineering agents. I focused on long-horizon coding tasks, where agents work in real codebases using tools like the shell, file editors, and test runners. Their behavior unfolds over many steps as they gather evidence, decide what to inspect, and sometimes recover from mistakes.</p>
+      <p>I represented each agent's trajectory as a sequence of three components:</p>
+      <ul>
+        <li><strong>Thought</strong>: what the agent was reasoning about</li>
+        <li><strong>Action</strong>: the tool or operation it chose</li>
+        <li><strong>Observation</strong>: what happened as a result</li>
+      </ul>
+      <figure><div class="steps"><div class="step"><b>Step 1</b><dl><dt>Thought</dt><dd>The error mentions date parsing, so I should find where dates are parsed.</dd><dt>Action</dt><dd><code>grep -rn "parse_date" src/</code></dd><dt>Observation</dt><dd>Two matches, both in <code>src/utils.py</code>.</dd></dl></div><div class="step"><b>Step 2</b><dl><dt>Thought</dt><dd>I should read that function before changing it.</dd><dt>Action</dt><dd><code>open src/utils.py</code></dd><dt>Observation</dt><dd>The function assumes every date has a time zone.</dd></dl></div><div class="step"><b>Step 3</b><dl><dt>Thought</dt><dd>I’ll handle a missing time zone, then check that it works.</dd><dt>Action</dt><dd><code>pytest tests/test_utils.py</code></dd><dt>Observation</dt><dd>11 passed, 1 failed.</dd></dl></div></div><figcaption>A made-up example of a trajectory, with each thought leading to an action and an observation.</figcaption></figure>
+      <p>This gave me something much richer to work with than a final patch. I could look at whether actions followed from the reasoning, whether the agent was finding useful information, and how it responded when something went wrong.</p>
+      <p>My central research question became: How can reasoning quality in software engineering agents be operationalized and validated through trajectory-level analysis?</p>
+      <p>"Operationalized" was the hard part. It's easy to say that an agent should be coherent, efficient, or resilient, and much harder to turn those ideas into something you can measure.</p>
+      <h2>Turning good reasoning into metrics</h2>
+      <p>I broke reasoning quality into five dimensions, measured by six metrics. They're related, but I kept them separate because an agent can do well on one and poorly on another.</p>
+      <figure><div class="scroll"><table><thead><tr><th>Dimension</th><th>Metric</th><th>What it asks</th></tr></thead><tbody><tr><td>Efficiency vs. exploration</td><td>Action Redundancy Ratio (ARR)<br>Information Gain Rate (IGR)</td><td>Is the agent making progress or going in circles?</td></tr><tr><td>Coherence</td><td>Thought-Action Alignment (TAA)</td><td>Do the agent’s actions match its reasoning?</td></tr><tr><td>Resilience</td><td>Error Correction Velocity (ECV)</td><td>What happens after a mistake?</td></tr><tr><td>Trajectory diversity</td><td>Semantic Edit Distance (SED)</td><td>Are agents following different strategies?</td></tr><tr><td>Outcomes</td><td>Unit Test Saturation (UTS)</td><td>Is the agent making progress?</td></tr></tbody></table></div><figcaption>The five dimensions of reasoning quality and the metrics I used for each.</figcaption></figure>
+      <h3>Efficiency versus exploration: is the agent making progress or going in circles?</h3>
+      <p>Fewer actions don't always mean a more efficient agent. An agent that makes very few tool calls may not be investigating enough, while one that makes many could be exploring productively or simply repeating itself. I used two metrics to tell these apart.</p>
+      <p><strong>Action Redundancy Ratio (ARR)</strong> measures how often an agent repeats an action without learning anything meaningfully new, like listing the same directory again or rerunning a failing test and getting the same output. I identified repeats by comparing both the commands and the semantic similarity of their results, so that small formatting differences wouldn't hide genuine repetition.</p>
+      <p><strong>Information Gain Rate (IGR)</strong> measures how much new information an agent gathers, on average, at each step. I compared the embedding of each observation with those before it, using cosine distance as a measure of novelty. New information isn't always useful information, but this helps show whether exploration is turning up fresh evidence or stalling.</p>
+      <h3>Coherence: do the agent's actions match its reasoning?</h3>
+      <p>This was the dimension I found especially important. An agent can give a perfectly reasonable explanation of what it plans to do, then do something almost unrelated.</p>
+      <p>To capture this, I introduced Thought-Action Alignment (TAA). Each thought is paired with the action that follows it and labeled according to whether the reasoning justifies the action. The score is the fraction of pairs that align.</p>
+      <p>Coherence is more subjective than counting repeated commands, and I didn't feel comfortable asking one LLM to judge another and accepting the score at face value. Instead, I built a hybrid annotation pipeline. Humans first labeled an anchor set of 30 trajectories, and I only used LLM annotators that reached a Cohen's kappa of at least 0.8 against those human labels. That let the evaluation scale without assuming the automated judge was reliable.</p>
+      <h3>Resilience: what happens after a mistake?</h3>
+      <p>Errors are inevitable in software engineering, so encountering one shouldn't automatically count against an agent. I was more interested in what it did next.</p>
+      <p><strong>Error Correction Velocity (ECV)</strong> measures how quickly an agent returns to a productive state after an error, whether by issuing a correction, resolving the problem, or getting a test to pass. Higher scores mean faster recovery.</p>
+      <h3>Trajectory diversity: are agents following different strategies?</h3>
+      <p>I was also curious whether agents solved problems in structurally different ways. Semantic Edit Distance (SED) represents the steps of each trajectory as embeddings, then uses dynamic programming to find the minimum cost of transforming one trajectory into another. Basing those costs on meaning helps capture differences in strategy beyond the wording or number of actions.</p>
+      <p>I wondered whether stronger agents would explore more diverse approaches or settle into more structured ones. The answer became one of the more surprising parts of the research.</p>
+      <h3>Outcomes: is the agent making progress?</h3>
+      <p>Finally, I needed a measure of functional progress. Unit Test Saturation (UTS) is the highest fraction of unit tests passed at any point in the trajectory. Using the maximum captures the best progress an agent achieved, and it gave me an external outcome to compare with the other metrics.</p>
+      <h2>Checking that the metrics mean something</h2>
+      <p>It's relatively easy to define a metric, run it across a dataset, and produce a correlation matrix. None of that guarantees that it measures what you think it does, so I turned to measurement theory and asked four questions:</p>
+      <ul>
+        <li><strong>Construct validity</strong>: does the metric behave in ways that make sense for the concept?</li>
+        <li><strong>Sensitivity</strong>: does it respond when the agent's behavior changes?</li>
+        <li><strong>Reliability</strong>: are its judgments consistent, especially when humans or LLMs are labeling?</li>
+        <li><strong>Feasibility</strong>: can it be computed efficiently enough to use at scale?</li>
+      </ul>
+      <p>I also designed controlled perturbation experiments, where I deliberately modified trajectories and checked whether the metrics moved as expected. Duplicating tool calls should increase redundancy, for example, and swapping thoughts and actions should reduce alignment.</p>
+      <h2>What I learned from building the framework</h2>
+      <p>The biggest lesson from this first part was how precise you have to be about what you're measuring. Qualities like efficiency and coherence sound intuitive until you try to calculate them. What counts as a redundant action? When does a thought justify an action? How do you evaluate an LLM judge without assuming it's right?</p>
+      <p>I loved working through these questions because each one meant moving back and forth between the idea and the implementation. And even with the metrics defined, I still didn't know whether they would reveal anything interesting about real agents.</p>
+      <p><a href="evaluating-agent-trajectories-part-2.html">In Part II</a>, I'll share what happened when I applied the framework to 1,200 trajectories, including a few findings that challenged my assumptions.</p>
+      <p><a class="back" href="../blog.html">← All posts</a></p>
+    </main>
+    <footer>© Riya Bhatia</footer>
+  </div>
+</body>
+</html>

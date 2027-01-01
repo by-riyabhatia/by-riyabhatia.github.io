@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A More Fluent Answer Isn't Necessarily a More Reliable One: Building RAG for Medical Question Answering - Riya Bhatia</title>
+  <meta name="description" content="How my teammates and I designed a retrieval system for open-ended medical questions, and how we chose to evaluate it.">
+  <link rel="icon" href="../assets/avatar.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400,100&family=Nunito:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+  <script src="../assets/main.js" defer></script>
+</head>
+<body>
+  <header class="panel">
+    <img class="avatar" src="../assets/portrait.jpg" alt="Portrait of Riya Bhatia">
+    <div class="name">Riya Bhatia</div>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../blog.html">Blog</a>
+      <a href="../projects.html">Projects</a>
+      <a href="https://by-riyabhatia.github.io/rb-photography/">Photography</a>
+    </nav>
+    <button class="theme" aria-label="Switch between light and dark mode">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+    </button>
+  </header>
+  <div class="wrap">
+    <main class="post">
+      <h1>A More Fluent Answer Isn't Necessarily a More Reliable One: Building RAG for Medical Question Answering</h1>
+      <p class="meta">Riya Bhatia</p>
+      <img src="../assets/project-openmedrag.svg" alt="">
+      <p>Retrieval-Augmented Generation (RAG) is often explained as a fairly simple idea: retrieve relevant information, give it to a language model, and use that context to generate an answer.</p>
+      <p>The more I learned about RAG, though, the more I realized how many interesting questions that description leaves out. How do you determine which information is actually relevant? What happens when a question requires evidence from several sources? And how do you know whether the model's answer is supported by what it retrieved?</p>
+      <p>These questions are especially important in medicine, where a model can use all the right terminology and read convincingly while still making claims the evidence doesn't support.</p>
+      <p>That was the motivation behind DORAM-QA: Domain-Adapted Retrieval-Augmented Generation for Open-Ended Medical Question Answering. My teammates and I set out to explore how retrieval architecture and domain adaptation affect the quality of a model's answers and how well they're grounded in evidence.</p>
+      <h2>Why open-ended medical QA?</h2>
+      <p>A lot of existing research on medical question answering focuses on multiple-choice questions and binary classification. Those tasks are useful, but they limit what a model has to do. A real medical question may involve connecting information from different parts of a textbook, interpreting several pieces of evidence, and explaining it all coherently.</p>
+      <p>We were interested in that harder setting. Given a medical question in natural language, our system had to retrieve relevant passages from a medical corpus and generate an answer grounded in them.</p>
+      <p>I especially enjoyed thinking about retrieval and generation as two separate problems. When an answer is poor, it's tempting to blame the language model, but the model may never have received the information it needed. Or the right information may have been there all along and simply not been used well.</p>
+      <h2>Building a medical QA dataset</h2>
+      <p>We started with PubMed abstracts as our retrieval corpus, but many of our questions required foundational clinical knowledge that we couldn't reliably find there. We eventually switched to the MedRAG textbooks dataset, which contains excerpts from 18 medical textbooks and turned out to be a much better fit.</p>
+      <p>We also needed to know which passages were relevant to each question, both to train a retriever and to evaluate one. To get those labels, we gave textbook excerpts to Anthropic's Claude 3.7 Sonnet and prompted it to write open-ended question-answer pairs, along with the ID of the passage supporting each answer. This gave us 312 examples. Synthetic questions aren't a perfect substitute for real clinical ones, but they gave us labeled query-document relationships to work with.</p>
+      <h2>The approaches we explored</h2>
+      <p><strong>Dense Passage Retrieval (DPR).</strong> Our baseline was Hugging Face's facebook/rag-sequence-nq, which pairs a DPR retriever with a BART generator. DPR maps questions and passages into a shared embedding space, so relevant documents can be found by vector similarity. Since this retriever was pretrained on Natural Questions, we also fine-tuned it on our medical data. Each training example paired a question with its supporting passage and a randomly sampled passage from the same textbook, and the retriever learned to score the supporting one higher.</p>
+      <p><strong>Multi-Head RAG (MRAG).</strong> A complex medical question might involve a condition, its symptoms, and a related mechanism, and one highly similar passage is unlikely to cover all three. MRAG is built on the idea that different attention heads can capture different aspects of a question, helping the retriever find more varied evidence. We experimented with a simplified version of this idea, along with a PubMedBERT retriever fine-tuned on our data.</p>
+      <p><strong>MedPrompt.</strong> We were also curious how far better prompting could go without any fine-tuning. We adapted MedPrompt, a few-shot approach originally designed for multiple-choice medical QA, to work with open-ended questions. Our prompt combined retrieved passages, the question, and five examples with step-by-step reasoning. In our early experiments, context and a question alone led to weak answers, while clearer instructions and examples helped.</p>
+      <h2>Evaluating retrieval and generation separately</h2>
+      <p>Figuring out how to evaluate these systems was one of the most difficult parts of the project. A single score can't tell you both whether a system found the right evidence and whether its answer was supported by that evidence, so we looked at four metrics.</p>
+      <p>For retrieval:</p>
+      <ul>
+        <li>Precision@k measures how many of the top-k retrieved passages are relevant.</li>
+        <li>Mean Reciprocal Rank (MRR) measures how highly the first relevant passage is ranked.</li>
+      </ul>
+      <p>For the generated answers:</p>
+      <ul>
+        <li>BERTScore measures how semantically similar an answer is to a reference. A high score doesn't necessarily mean the answer is factually correct.</li>
+        <li>Faithfulness estimates how well an answer is supported by the retrieved text, using a pretrained Natural Language Inference model.</li>
+      </ul>
+      <p>The difference between those last two is what I find most interesting. An answer can closely resemble a reference while making claims its sources don't support, and if you only measure similarity, you'd never know.</p>
+      <p>This post focuses on how we designed the project, and I'm planning to cover the results in a follow-up.</p>
+      <h2>What I took away from the project</h2>
+      <p>I came away with a much greater appreciation for retrieval. Most of the attention tends to go to the language model, since that's where the final answer comes from, but the retriever determines what the model has to work with.</p>
+      <p>I also learned how much depends on choices that can look like implementation details: how the training data is built, how context is assembled, and how each metric is calculated. The metric you choose, and the way you implement it, shapes what you think you've built.</p>
+      <h2>What I'd explore next</h2>
+      <p>There's a lot more I'd love to explore from here:</p>
+      <ul>
+        <li>Testing on unstructured clinical sources, such as physician notes and patient transcripts</li>
+        <li>Bringing in clinicians to assess factual correctness and the quality of the evidence</li>
+        <li>Fine-tuning the retriever and generator together to see how improvements in one affect the other</li>
+      </ul>
+      <p>Getting a model to produce an output is only one part of the problem. Understanding what information it relied on, and how reliably, is just as important. That's the part I'm excited to keep exploring.</p>
+      <p>This project was completed with Avantika Gupta and Rhythm Satav. Our work won 1st place out of 30+ teams at the annual Generative AI Research Symposium, hosted by Carnegie Mellon University's Machine Learning Department.</p>
+      <p><a class="back" href="../blog.html">← All posts</a></p>
+    </main>
+    <footer>© Riya Bhatia</footer>
+  </div>
+</body>
+</html>
