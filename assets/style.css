@@ -67,6 +67,10 @@ a.hl-hover:hover, a:hover .hl-hover, a:focus-visible .hl-hover, .nav-links a:hov
 .title { font-size: 36px; letter-spacing: -.01em; margin: 0; }
 .year { font: 400 15px/1.7 Nunito, system-ui, sans-serif; color: var(--muted); margin: 20px 0 14px; }
 .title + .cards { margin-top: 24px; }
+.group { font-size: 22px; margin: 56px 0 18px; }
+.title + .group { margin-top: 24px; }
+.card.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
+.card.wide div { padding: 0; }
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 28px; }
 .card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; }
 .card div { padding-top: 14px; }
@@ -97,7 +101,8 @@ footer { font-size: 14px; color: var(--muted); padding: 72px 0 0; }
   .wrap { padding: 40px 20px 28px; margin: auto; }
 }
 @media (max-width: 520px) {
-  .cards { grid-template-columns: 1fr; }
+  .cards, .card.wide { grid-template-columns: 1fr; }
+  .card.wide { gap: 14px; }
   .title, .post h1 { font-size: 31px; }
   .lead { font-size: 23px; }
 }
