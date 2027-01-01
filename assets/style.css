@@ -143,3 +143,16 @@ th, td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--line); vertical
   .bar { grid-template-columns: 1fr 48px; gap: 2px 12px; }
   .bar span { grid-column: 1 / -1; }
 }
+
+/* Blog list: small picture on the left, text on the right */
+.cards.list { grid-template-columns: 1fr; gap: 0; }
+.list .card { display: grid; grid-template-columns: 184px 1fr; gap: 24px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.list .card:first-child { padding-top: 0; }
+.list .card div { padding: 0; }
+.list .card h3 { font-size: 20px; margin: 0 0 4px; }
+.list .card p { color: var(--muted); line-height: 1.55; margin-bottom: 4px; }
+@media (max-width: 520px) {
+  .list .card { grid-template-columns: 104px 1fr; gap: 16px; align-items: start; padding: 18px 0; }
+  .list .card img { aspect-ratio: 4/3; }
+  .list .card h3 { font-size: 18px; }
+}
